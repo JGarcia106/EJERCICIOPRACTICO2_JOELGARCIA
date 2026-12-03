@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cartelera | Cine Luciérnaga</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #10121b;
+            color: white;
+        }
+        .navbar, footer {
+            background-color: #191d2b;
+        }
+        .contenido {
+            padding: 45px 0;
+        }
+        .filtros, .pelicula-card {
+            background-color: #191d2b;
+            border-radius: 12px;
+            padding: 22px;
+        }
+        .form-control {
+            background-color: #292e45;
+            color: white;
+            border-color: #454b65;
+        }
+        .form-control:focus {
+            background-color: #292e45;
+            color: white;
+        }
+        .btn-cine {
+            background-color: #ffc107;
+            color: #10121b;
+            font-weight: bold;
+        }
+        .pelicula-card {
+            height: 100%;
+        }
+        footer {
+            padding: 25px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">CINE LUCIÉRNAGA</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" th:href="@{/}">Inicio</a>
+            <a class="nav-link active" th:href="@{/cartelera}">Cartelera</a>
+            <a class="nav-link" th:href="@{/login}">Iniciar sesión</a>
+        </div>
+    </div>
+</nav>
+
+<main class="container contenido">
+
+    <h1 class="text-center mb-2">Nuestra cartelera</h1>
+    <p class="text-center text-secondary mb-5">
+        Encuentra tu próxima película favorita.
+    </p>
+
+    <section class="filtros mb-5">
+        <h4 class="mb-3">Filtrar funciones</h4>
+
+        <form th:action="@{/cartelera}" method="get">
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <label class="form-label">Desde</label>
+                    <input type="date" name="fechaInicio"
+                           class="form-control" th:value="${fechaInicio}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Hasta</label>
+                    <input type="date" name="fechaFin"
+                           class="form-control" th:value="${fechaFin}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Género</label>
+                    <input type="text" name="genero"
+                           class="form-control" placeholder="Ej. Drama"
+                           th:value="${genero}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Película</label>
+                    <input type="text" name="titulo"
+                           class="form-control" placeholder="Buscar título"
+                           th:value="${titulo}">
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-cine">
+                        Buscar funciones
+                    </button>
+                    <a th:href="@{/cartelera}" class="btn btn-outline-light">
+                        Limpiar filtros
+                    </a>
+                </div>
+
+            </div>
+        </form>
+    </section>
+
+    <section>
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-4"
+                 th:each="funcion : ${funciones}">
+
+                <article class="pelicula-card">
+                    <h4 th:text="${funcion.pelicula.titulo}">Película</h4>
+
+                    <p class="text-warning mb-2"
+                       th:text="${funcion.pelicula.genero}">
+                        Género
+                    </p>
+
+                    <p th:text="${funcion.pelicula.sinopsis}">
+                        Sinopsis
+                    </p>
+
+                    <hr class="border-secondary">
+
+                    <p>
+                        <strong>Sala:</strong>
+                        <span th:text="${funcion.sala}"></span>
+                    </p>
+
+                    <p>
+                        <strong>Fecha:</strong>
+                        <span th:text="${#temporals.format(funcion.fechaHora, 'dd/MM/yyyy HH:mm')}"></span>
+                    </p>
+
+                    <p>
+                        <strong>Precio:</strong>
+                        ₡<span th:text="${funcion.precio}"></span>
+                    </p>
+
+                    <form th:action="@{/reserva/crear}" method="post">
+                        <input type="hidden" name="funcionId"
+                               th:value="${funcion.id}">
+
+                        <div class="mb-3">
+                            <label class="form-label">Cantidad de entradas</label>
+                            <input type="number" name="cantidad"
+                                   class="form-control" min="1" value="1" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-cine w-100">
+                            Reservar entradas
+                        </button>
+                    </form>
+
+                </article>
+            </div>
+
+            <div class="col-12 text-center"
+                 th:if="${#lists.isEmpty(funciones)}">
+                <p class="text-secondary">
+                    No se encontraron funciones disponibles.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p class="mb-0">Cine Luciérnaga © 2026 - Todos los derechos reservados</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

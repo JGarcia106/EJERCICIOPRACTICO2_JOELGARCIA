@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mis reservas | Cine Luciérnaga</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #10121b;
+            color: white;
+        }
+        .navbar, footer {
+            background-color: #191d2b;
+        }
+        .contenido {
+            padding: 50px 0;
+        }
+        .reserva-card {
+            background-color: #191d2b;
+            border-radius: 12px;
+            padding: 25px;
+            height: 100%;
+        }
+        .btn-cine {
+            background-color: #ffc107;
+            color: #10121b;
+            font-weight: bold;
+        }
+        footer {
+            padding: 25px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">CINE LUCIÉRNAGA</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" th:href="@{/cartelera}">Cartelera</a>
+            <a class="nav-link active" th:href="@{/reserva/mis-reservas}">Mis reservas</a>
+            <form th:action="@{/logout}" method="post" class="d-flex">
+                <button type="submit" class="btn btn-outline-light btn-sm">
+                    Cerrar sesión
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="container contenido">
+
+    <h1 class="text-center mb-2">Mis reservas</h1>
+    <p class="text-center text-secondary mb-5">
+        Consulta y administra tus entradas.
+    </p>
+
+    <div th:if="${mensaje}" class="alert alert-success"
+         th:text="${mensaje}"></div>
+
+    <div th:if="${error}" class="alert alert-danger"
+         th:text="${error}"></div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6 col-lg-4"
+             th:each="reserva : ${reservas}">
+
+            <article class="reserva-card">
+
+                <h4 th:text="${reserva.funcion.pelicula.titulo}">
+                    Película
+                </h4>
+
+                <p>
+                    <strong>Sala:</strong>
+                    <span th:text="${reserva.funcion.sala}"></span>
+                </p>
+
+                <p>
+                    <strong>Fecha:</strong>
+                    <span th:text="${#temporals.format(reserva.funcion.fechaHora, 'dd/MM/yyyy HH:mm')}"></span>
+                </p>
+
+                <p>
+                    <strong>Entradas:</strong>
+                    <span th:text="${reserva.cantidad}"></span>
+                </p>
+
+                <p>
+                    <strong>Estado:</strong>
+                    <span th:text="${reserva.estado}"
+                          th:class="${reserva.estado == 'CONFIRMADA'} ? 'text-success fw-bold' : 'text-danger fw-bold'">
+                    </span>
+                </p>
+
+                <form th:if="${reserva.estado == 'CONFIRMADA'}"
+                      th:action="@{/reserva/cancelar/{id}(id=${reserva.id})}"
+                      method="post">
+
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        Cancelar reserva
+                    </button>
+
+                </form>
+
+            </article>
+        </div>
+
+        <div class="col-12 text-center"
+             th:if="${#lists.isEmpty(reservas)}">
+            <p class="text-secondary">
+                Todavía no tienes reservas registradas.
+            </p>
+            <a th:href="@{/cartelera}" class="btn btn-cine">
+                Consultar cartelera
+            </a>
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    <p class="mb-0">Cine Luciérnaga © 2026 - Todos los derechos reservados</p>
+</footer>
+
+</body>
+</html>
